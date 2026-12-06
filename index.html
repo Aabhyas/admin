@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="अभ्यास केंद्र का Admin Panel — साइट के आँकड़े, लीडरबोर्ड, users, गलत प्रश्नों की reports और daily question set की जानकारी।" />
+    <link rel="icon" href="data:," />
+    <title>अभ्यास केंद्र — Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --blue:#2447a8;
+        --blue-dark:#1b3580;
+        --blue-soft:#e3eafb;
+        --bg:#f3f5fb;
+        --card:#ffffff;
+        --ink:#1c2438;
+        --ink-soft:#4a5570;
+        --line:#dbe1f0;
+        --danger:#b3261e;
+        --danger-soft:#fdecea;
+        --ok:#1e7d46;
+        --ok-soft:#e6f5ec;
+        --warn:#8a5a00;
+        --warn-soft:#fff4d6;
+        --shadow:0 2px 10px rgba(27,53,128,.08);
+        color-scheme:light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --blue:#7d9bff;
+          --blue-dark:#a9bfff;
+          --blue-soft:#26355f;
+          --bg:#11151f;
+          --card:#1b2130;
+          --ink:#eef1fa;
+          --ink-soft:#aab4cc;
+          --line:#2c3650;
+          --danger:#ff9d97;
+          --danger-soft:#3d2226;
+          --ok:#7ed6a5;
+          --ok-soft:#1e3329;
+          --warn:#ffd479;
+          --warn-soft:#3a2f14;
+          --shadow:0 2px 10px rgba(0,0,0,.35);
+          color-scheme:dark;
+        }
+      }
+      :root[data-theme="dark"]{
+        --blue:#7d9bff; --blue-dark:#a9bfff; --blue-soft:#26355f;
+        --bg:#11151f; --card:#1b2130; --ink:#eef1fa; --ink-soft:#aab4cc;
+        --line:#2c3650; --danger:#ff9d97; --danger-soft:#3d2226;
+        --ok:#7ed6a5; --ok-soft:#1e3329; --warn:#ffd479; --warn-soft:#3a2f14;
+        --shadow:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+      }
+      :root[data-theme="light"]{
+        --blue:#2447a8; --blue-dark:#1b3580; --blue-soft:#e3eafb;
+        --bg:#f3f5fb; --card:#ffffff; --ink:#1c2438; --ink-soft:#4a5570;
+        --line:#dbe1f0; --danger:#b3261e; --danger-soft:#fdecea;
+        --ok:#1e7d46; --ok-soft:#e6f5ec; --warn:#8a5a00; --warn-soft:#fff4d6;
+        --shadow:0 2px 10px rgba(27,53,128,.08); color-scheme:light;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Mukta",system-ui,sans-serif;
+        background:var(--bg);
+        color:var(--ink);
+        font-size:16px;
+        line-height:1.55;
+      }
+      h1,h2,h3{ font-family:"Baloo 2","Mukta",sans-serif; line-height:1.25; margin:0; }
+      button, input, select{ font-family:inherit; font-size:1rem; }
+      button, [role="button"], select, input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+      a{ color:var(--blue); }
+
+      .wrap{ max-width:1060px; margin:0 auto; padding:16px 14px 56px; }
+
+      /* ---------- Top bar ---------- */
+      .topbar{
+        display:flex; align-items:center; justify-content:space-between; gap:10px;
+        padding:14px 0 6px; flex-wrap:wrap;
+      }
+      .brand h1{ font-size:1.55rem; color:var(--blue-dark); }
+      .brand p{ margin:2px 0 0; color:var(--ink-soft); font-size:.95rem; }
+      .top-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+      /* ---------- Buttons ---------- */
+      .btn{
+        border:1px solid var(--blue); background:var(--blue); color:#fff;
+        border-radius:10px; padding:8px 16px; cursor:pointer; font-weight:600;
+        display:inline-flex; align-items:center; gap:8px; justify-content:center;
+      }
+      .btn:hover{ background:var(--blue-dark); }
+      .btn.ghost{ background:transparent; color:var(--blue); }
+      .btn.ghost:hover{ background:var(--blue-soft); }
+      .btn.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
+      .btn.small{ padding:5px 12px; font-size:.92rem; border-radius:8px; }
+      .btn:disabled{ opacity:.55; cursor:not-allowed; }
+      .icon-btn{
+        width:42px; height:42px; border-radius:10px; border:1px solid var(--line);
+        background:var(--card); color:var(--ink); cursor:pointer; font-size:1.1rem;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+
+      /* ---------- Cards & sections ---------- */
+      .card{
+        background:var(--card); border:1px solid var(--line); border-radius:14px;
+        box-shadow:var(--shadow); padding:18px; margin-top:16px;
+      }
+      .card h2{ font-size:1.25rem; color:var(--blue-dark); margin-bottom:4px; }
+      .card .sub{ color:var(--ink-soft); font-size:.95rem; margin:0 0 12px; }
+
+      /* ---------- Login ---------- */
+      .login-card{ max-width:440px; margin:28px auto 0; }
+      .login-card h2{ font-size:1.4rem; text-align:center; }
+      .login-card .sub{ text-align:center; }
+      .field{ margin-top:12px; }
+      .field label{ display:block; font-weight:600; margin-bottom:5px; }
+      .field input{
+        width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:10px;
+        background:var(--card); color:var(--ink);
+      }
+      .divider{ display:flex; align-items:center; gap:10px; margin:16px 0 4px; color:var(--ink-soft); font-size:.9rem; }
+      .divider::before,.divider::after{ content:""; flex:1; border-top:1px solid var(--line); }
+      .full{ width:100%; margin-top:12px; }
+      .google-btn{
+        background:var(--card); color:var(--ink); border:1px solid var(--line);
+      }
+      .google-btn:hover{ background:var(--blue-soft); }
+      .g-mark{
+        width:20px; height:20px; border-radius:50%; background:#fff; border:1px solid #dadce0;
+        color:#4285f4; font-weight:800; font-family:"Baloo 2",sans-serif; font-size:.85rem;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+
+      /* ---------- Messages ---------- */
+      .msg{ border-radius:10px; padding:11px 14px; margin-top:14px; font-weight:500; display:none; }
+      .msg.show{ display:block; }
+      .msg.error{ background:var(--danger-soft); color:var(--danger); border:1px solid var(--danger); }
+      .msg.ok{ background:var(--ok-soft); color:var(--ok); border:1px solid var(--ok); }
+      .msg.warn{ background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn); }
+      .hidden{ display:none !important; }
+
+      /* ---------- Stats ---------- */
+      .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+      .stat{
+        background:var(--card); border:1px solid var(--line); border-radius:14px;
+        box-shadow:var(--shadow); padding:16px; text-align:center;
+      }
+      .stat .num{ font-family:"Baloo 2",sans-serif; font-size:1.9rem; font-weight:800; color:var(--blue); line-height:1.15; }
+      .stat .lbl{ color:var(--ink-soft); font-size:.95rem; margin-top:2px; }
+
+      /* ---------- Tables / lists ---------- */
+      .row-item{
+        display:flex; gap:12px; align-items:flex-start; justify-content:space-between;
+        border-top:1px solid var(--line); padding:12px 2px;
+      }
+      .row-item:first-of-type{ border-top:none; }
+      .row-main{ min-width:0; flex:1; }
+      .row-title{ font-weight:700; word-break:break-word; }
+      .row-meta{ color:var(--ink-soft); font-size:.92rem; word-break:break-word; }
+      .rank-badge{
+        font-family:"Baloo 2",sans-serif; font-weight:800; color:var(--blue);
+        background:var(--blue-soft); border-radius:8px; min-width:38px; text-align:center;
+        padding:4px 6px; flex-shrink:0;
+      }
+      .score-badge{
+        font-family:"Baloo 2",sans-serif; font-weight:800; color:var(--blue-dark);
+        white-space:nowrap;
+      }
+      .empty{ color:var(--ink-soft); text-align:center; padding:18px 6px; }
+      .loading{ color:var(--ink-soft); text-align:center; padding:18px 6px; }
+      .section-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+
+      /* ---------- Subject table ---------- */
+      table.subj{ width:100%; border-collapse:collapse; margin-top:6px; }
+      table.subj th, table.subj td{ padding:8px 6px; text-align:left; border-bottom:1px solid var(--line); }
+      table.subj th{ color:var(--blue-dark); font-family:"Baloo 2",sans-serif; }
+      table.subj td:last-child, table.subj th:last-child{ text-align:right; }
+
+      /* ---------- Modal ---------- */
+      .modal-back{
+        position:fixed; inset:0; background:rgba(10,16,34,.55);
+        display:none; align-items:center; justify-content:center; padding:16px; z-index:50;
+      }
+      .modal-back.show{ display:flex; }
+      .modal{
+        background:var(--card); color:var(--ink); border-radius:14px; max-width:420px; width:100%;
+        padding:20px; box-shadow:0 10px 40px rgba(0,0,0,.3);
+      }
+      .modal h3{ font-size:1.2rem; margin-bottom:8px; }
+      .modal p{ margin:0 0 6px; color:var(--ink-soft); }
+      .modal .who{ font-weight:700; color:var(--ink); word-break:break-word; }
+      .modal-actions{ display:flex; gap:10px; margin-top:16px; }
+      .modal-actions .btn{ flex:1; }
+
+      .admin-chip{
+        display:inline-flex; align-items:center; gap:6px; background:var(--ok-soft); color:var(--ok);
+        border:1px solid var(--ok); border-radius:999px; padding:4px 12px; font-size:.9rem; font-weight:600;
+      }
+      footer{ text-align:center; color:var(--ink-soft); font-size:.9rem; margin-top:28px; }
+
+      @media (max-width:640px){
+        .stats{ grid-template-columns:1fr 1fr; }
+        .brand h1{ font-size:1.35rem; }
+        .row-item{ flex-wrap:wrap; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ===================== शीर्ष पट्टी ===================== -->
+      <div class="topbar">
+        <div class="brand">
+          <h1>अभ्यास केंद्र — Admin Panel</h1>
+          <p>बिहार बोर्ड (BSEB) • कक्षा 12 Arts प्रश्न-बैंक • सिर्फ़ Admin के लिए</p>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeBtn" type="button" title="डार्क / लाइट मोड" aria-label="डार्क या लाइट मोड बदलें">🌙</button>
+          <span class="admin-chip hidden" id="adminChip">✓ Admin लॉगिन है</span>
+          <button class="btn ghost hidden" id="logoutBtn" type="button">लॉगआउट</button>
+        </div>
+      </div>
+
+      <div class="msg" id="globalMsg" role="status"></div>
+
+      <!-- ===================== लॉगिन ===================== -->
+      <section class="card login-card" id="loginCard">
+        <h2>Admin लॉगिन</h2>
+        <p class="sub">यह Panel सिर्फ़ Admin के लिए है। अपने Admin email से लॉगिन करें।</p>
+
+        <button class="btn google-btn full" id="googleBtn" type="button">
+          <span class="g-mark">G</span> Google से लॉगिन करें
+        </button>
+
+        <div class="divider">या email से</div>
+
+        <form id="emailForm" autocomplete="on">
+          <div class="field">
+            <label for="emailInput">Email</label>
+            <input type="email" id="emailInput" placeholder="अपना email लिखें" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="passInput">Password</label>
+            <input type="password" id="passInput" placeholder="अपना password लिखें" autocomplete="current-password" required />
+          </div>
+          <button class="btn full" id="emailLoginBtn" type="submit">Email से लॉगिन करें</button>
+        </form>
+
+        <div class="msg" id="loginMsg" role="alert"></div>
+      </section>
+
+      <!-- ===================== Admin नहीं संदेश ===================== -->
+      <section class="card hidden" id="notAdminCard">
+        <h2>आप admin नहीं हैं</h2>
+        <p class="sub" style="margin-bottom:0;">
+          आप जिस email से लॉगिन हैं, वह Admin का email नहीं है। इसलिए Admin Panel नहीं खुलेगा।
+          कृपया Admin email से लॉगिन करें।
+        </p>
+        <p class="row-meta" id="notAdminEmail" style="margin-top:10px;"></p>
+        <button class="btn full" id="notAdminLogoutBtn" type="button">लॉगआउट करके दूसरा खाता आज़माएँ</button>
+      </section>
+
+      <!-- ===================== Panel ===================== -->
+      <main id="panel" class="hidden">
+
+        <!-- आँकड़े -->
+        <div class="stats" id="statsGrid">
+          <div class="stat"><div class="num" id="stSubjects">9</div><div class="lbl">कुल विषय</div></div>
+          <div class="stat"><div class="num" id="stQuestions">2,918</div><div class="lbl">कुल प्रश्न</div></div>
+          <div class="stat"><div class="num" id="stUsers">…</div><div class="lbl">कुल Users</div></div>
+          <div class="stat"><div class="num" id="stAttempts">…</div><div class="lbl">कुल टेस्ट Attempts</div></div>
+          <div class="stat"><div class="num" id="stScore">…</div><div class="lbl">कुल स्कोर (सभी छात्रों का)</div></div>
+          <div class="stat"><div class="num" id="stToday">…</div><div class="lbl">आज के Attempts</div></div>
+        </div>
+
+        <!-- लीडरबोर्ड -->
+        <section class="card" id="leaderboardCard">
+          <div class="section-head">
+            <div>
+              <h2>लीडरबोर्ड — सभी स्कोर</h2>
+              <p class="sub">डेटाबेस में सेव सभी छात्रों के स्कोर। गलत या नकली entry को यहाँ से हटाया जा सकता है।</p>
+            </div>
+            <button class="btn ghost small" id="refreshScoresBtn" type="button">↻ फिर से लोड करें</button>
+          </div>
+          <div id="scoresList"><div class="loading">स्कोर लोड हो रहे हैं…</div></div>
+        </section>
+
+        <!-- Users -->
+        <section class="card" id="usersCard">
+          <div class="section-head">
+            <div>
+              <h2>Users की सूची</h2>
+              <p class="sub">जिन छात्रों ने खाता बनाया है — नाम, email, कुल टेस्ट और आखिरी लॉगिन।</p>
+            </div>
+            <button class="btn ghost small" id="refreshUsersBtn" type="button">↻ फिर से लोड करें</button>
+          </div>
+          <div id="usersList"><div class="loading">Users लोड हो रहे हैं…</div></div>
+        </section>
+
+        <!-- Reports -->
+        <section class="card" id="reportsCard">
+          <div class="section-head">
+            <div>
+              <h2>गलत प्रश्नों की Reports</h2>
+              <p class="sub">छात्रों ने जिन प्रश्नों को गलत बताया है। जाँच के बाद report यहाँ से हटाई जा सकती है।</p>
+            </div>
+            <button class="btn ghost small" id="refreshReportsBtn" type="button">↻ फिर से लोड करें</button>
+          </div>
+          <div id="reportsList"><div class="loading">Reports लोड हो रही हैं…</div></div>
+        </section>
+
+        <!-- Daily set -->
+        <section class="card" id="dailyCard">
+          <h2>Daily Question Set की जानकारी</h2>
+          <p class="sub">
+            वेबसाइट के सारे टेस्ट (आज का टेस्ट, विषयवार, प्रश्न-सेट, PYQ-पैटर्न) सिंक किए गए Arts प्रश्न-बैंक से ही बनते हैं।
+            बैंक में कुल <strong>2,918 प्रश्न</strong> और <strong>9 विषय</strong> हैं — विषयवार गिनती नीचे है।
+          </p>
+          <p class="row-meta" id="dailyDateLine"></p>
+          <table class="subj">
+            <thead><tr><th>विषय</th><th>प्रश्न</th></tr></thead>
+            <tbody id="subjectBody"></tbody>
+            <tfoot><tr><th>कुल</th><th style="text-align:right;">2,918</th></tr></tfoot>
+          </table>
+          <p class="row-meta" style="margin-top:12px;">
+            नोट: English (9) और हिंदी (27) में प्रश्न बहुत कम हैं — इन विषयों के पूरे टेस्ट बनने के लिए और प्रश्न चाहिए होंगे।
+          </p>
+        </section>
+
+      </main>
+
+      <footer>अभ्यास केंद्र • Admin Panel • सिर्फ़ अधिकृत Admin के लिए</footer>
+    </div>
+
+    <!-- ===================== पुष्टि Modal ===================== -->
+    <div class="modal-back" id="confirmBack">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h3 id="confirmTitle">पुष्टि करें</h3>
+        <p id="confirmText"></p>
+        <p class="who" id="confirmWho"></p>
+        <div class="modal-actions">
+          <button class="btn ghost" id="confirmCancel" type="button">रद्द करें</button>
+          <button class="btn danger" id="confirmOk" type="button">हाँ, हटाएँ</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+      "use strict";
+
+      /* ============ स्थिर जानकारी ============ */
+      var ADMIN_EMAIL = "anilx576@hotmail.com";
+      var SUBJECTS = [
+        { name: "अर्थशास्त्र (Economics)", count: 753 },
+        { name: "भूगोल (Geography)", count: 591 },
+        { name: "गृह विज्ञान (Home Science)", count: 552 },
+        { name: "मनोविज्ञान (Psychology)", count: 339 },
+        { name: "राजनीति विज्ञान (Political Science)", count: 228 },
+        { name: "इतिहास (History)", count: 218 },
+        { name: "समाजशास्त्र (Sociology)", count: 201 },
+        { name: "हिंदी (Hindi)", count: 27 },
+        { name: "English", count: 9 }
+      ];
+      var TOTAL_QUESTIONS = 2918;
+
+      /* ============ Firebase setup (अभ्यास केंद्र वाला ही प्रोजेक्ट) ============ */
+      var firebaseConfig = {
+        apiKey: "AIzaSyAxWXpA3u1XlnVgk525Zd0y7q8TYlbDU0U",
+        authDomain: "test-e52b3.firebaseapp.com",
+        projectId: "test-e52b3",
+        storageBucket: "test-e52b3.firebasestorage.app",
+        messagingSenderId: "292243195412",
+        appId: "1:292243195412:web:f7ff2b59d034ea29f0c901",
+        measurementId: "G-DVE502YPQ0"
+      };
+      var auth = null, db = null, firebaseReady = false;
+      try {
+        if (window.firebase && firebaseConfig && firebaseConfig.apiKey) {
+          firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          firebaseReady = true;
+        }
+      } catch (e) { firebaseReady = false; }
+
+      /* ============ छोटे सहायक ============ */
+      function $(id){ return document.getElementById(id); }
+      function esc(s){
+        return String(s == null ? "" : s)
+          .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+      }
+      function fmtNum(n){
+        if (n == null || isNaN(n)) return "—";
+        return Number(n).toLocaleString("en-IN");
+      }
+      function showMsg(el, text, kind){
+        el.textContent = text;
+        el.className = "msg show " + (kind || "error");
+      }
+      function hideMsg(el){ el.className = "msg"; el.textContent = ""; }
+      function toDate(val){
+        if (!val) return null;
+        if (typeof val.toDate === "function") { try { return val.toDate(); } catch(e){ return null; } }
+        if (typeof val === "number") return new Date(val);
+        if (typeof val === "string") { var d = new Date(val); return isNaN(d) ? null : d; }
+        if (val instanceof Date) return val;
+        return null;
+      }
+      function fmtDate(val){
+        var d = toDate(val);
+        if (!d) return "—";
+        try {
+          return d.toLocaleString("hi-IN", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+        } catch(e){ return d.toLocaleString(); }
+      }
+      function isToday(val){
+        var d = toDate(val); if (!d) return false;
+        var now = new Date();
+        return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
+      }
+      function friendlyAuthError(code){
+        switch(code){
+          case "auth/invalid-email": return "Email सही नहीं लग रहा — कृपया जाँचकर फिर लिखें।";
+          case "auth/user-not-found": return "इस email से कोई खाता नहीं मिला। पहले अभ्यास केंद्र की वेबसाइट पर खाता बनाएँ।";
+          case "auth/wrong-password":
+          case "auth/invalid-credential": return "Password गलत है — कृपया फिर से कोशिश करें।";
+          case "auth/too-many-requests": return "बहुत बार कोशिश हो गई है — कुछ देर रुककर फिर कोशिश करें।";
+          case "auth/network-request-failed": return "इंटरनेट नहीं चल रहा लग रहा है — कनेक्शन जाँचकर फिर कोशिश करें।";
+          case "auth/popup-closed-by-user": return "Google लॉगिन की विंडो बंद हो गई — फिर से कोशिश करें।";
+          case "auth/unauthorized-domain": return "इस वेबसाइट से Google लॉगिन अभी चालू नहीं है — कृपया email और password से लॉगिन करें।";
+          case "auth/operation-not-allowed": return "यह लॉगिन तरीका अभी चालू नहीं है — कृपया दूसरा तरीका आज़माएँ।";
+          default: return "लॉगिन नहीं हो पाया — कृपया फिर से कोशिश करें।";
+        }
+      }
+
+      /* ============ थीम ============ */
+      var themeBtn = $("themeBtn");
+      function currentTheme(){
+        var t = document.documentElement.getAttribute("data-theme");
+        if (t) return t;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      function paintThemeBtn(){ themeBtn.textContent = currentTheme() === "dark" ? "☀️" : "🌙"; }
+      themeBtn.addEventListener("click", function(){
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        paintThemeBtn();
+      });
+      paintThemeBtn();
+
+      /* ============ विषय तालिका (Daily set) ============ */
+      (function paintSubjects(){
+        var html = "";
+        SUBJECTS.forEach(function(s){
+          html += "<tr><td>" + esc(s.name) + "</td><td>" + fmtNum(s.count) + "</td></tr>";
+        });
+        $("subjectBody").innerHTML = html;
+        var now = new Date();
+        var dateStr;
+        try { dateStr = now.toLocaleDateString("hi-IN", { weekday:"long", day:"numeric", month:"long", year:"numeric" }); }
+        catch(e){ dateStr = now.toLocaleDateString(); }
+        $("dailyDateLine").textContent = "आज की तारीख़: " + dateStr + " • आज का टेस्ट इसी बैंक से मिश्रित प्रश्नों से बनता है।";
+      })();
+
+      /* ============ पुष्टि Modal ============ */
+      var pendingDelete = null; // {collection, id, label}
+      function askDelete(collection, id, title, whoText){
+        pendingDelete = { collection: collection, id: id };
+        $("confirmTitle").textContent = title;
+        $("confirmText").textContent = "यह entry डेटाबेस से हमेशा के लिए हट जाएगी। क्या आप सच में हटाना चाहते हैं?";
+        $("confirmWho").textContent = whoText;
+        $("confirmBack").classList.add("show");
+      }
+      function closeConfirm(){ pendingDelete = null; $("confirmBack").classList.remove("show"); }
+      $("confirmCancel").addEventListener("click", closeConfirm);
+      $("confirmBack").addEventListener("click", function(e){ if (e.target === this) closeConfirm(); });
+      $("confirmOk").addEventListener("click", function(){
+        if (!pendingDelete || !db) { closeConfirm(); return; }
+        var job = pendingDelete;
+        var okBtn = $("confirmOk");
+        okBtn.disabled = true; okBtn.textContent = "हटाया जा रहा है…";
+        db.collection(job.collection).doc(job.id).delete()
+          .then(function(){
+            closeConfirm();
+            showMsg($("globalMsg"), "Entry हटा दी गई है।", "ok");
+            if (job.collection === "scores") loadScores();
+            if (job.collection === "users") loadUsers();
+            if (job.collection === "reports") loadReports();
+            refreshStats();
+          })
+          .catch(function(){
+            closeConfirm();
+            showMsg($("globalMsg"), "Entry नहीं हट पाई — इंटरनेट जाँचकर फिर कोशिश करें।", "error");
+          })
+          .then(function(){ okBtn.disabled = false; okBtn.textContent = "हाँ, हटाएँ"; });
+      });
+
+      /* ============ डेटा लोड करना ============ */
+      var cachedScores = null, cachedUsers = null;
+
+      function pickScore(d){
+        var v = d.score != null ? d.score : (d.correct != null ? d.correct : (d.marks != null ? d.marks : 0));
+        return Number(v) || 0;
+      }
+      function pickTotal(d){
+        var v = d.total != null ? d.total : (d.totalQuestions != null ? d.totalQuestions : null);
+        return v == null ? null : Number(v);
+      }
+      function pickWhen(d){
+        return d.createdAt || d.date || d.time || d.timestamp || d.at || null;
+      }
+
+      function loadScores(){
+        var box = $("scoresList");
+        box.innerHTML = '<div class="loading">स्कोर लोड हो रहे हैं…</div>';
+        db.collection("scores").get()
+          .then(function(snap){
+            var rows = [];
+            snap.forEach(function(doc){ var d = doc.data() || {}; d.__id = doc.id; rows.push(d); });
+            rows.sort(function(a,b){ return pickScore(b) - pickScore(a); });
+            cachedScores = rows;
+            if (!rows.length){
+              box.innerHTML = '<div class="empty">अभी लीडरबोर्ड में कोई स्कोर नहीं है। जैसे ही छात्र टेस्ट देंगे, स्कोर यहाँ दिखेंगे।</div>';
+              return;
+            }
+            var html = "";
+            rows.forEach(function(d, i){
+              var total = pickTotal(d);
+              var acc = d.accuracy != null ? Math.round(Number(d.accuracy)) + "% सटीकता" :
+                        (total ? Math.round(pickScore(d) / total * 100) + "% सटीकता" : "");
+              var meta = [];
+              if (total) meta.push("कुल " + fmtNum(total) + " प्रश्न");
+              if (acc) meta.push(acc);
+              var when = pickWhen(d);
+              if (when) meta.push(fmtDate(when));
+              if (d.testName || d.test) meta.push(String(d.testName || d.test));
+              html += '<div class="row-item">' +
+                '<span class="rank-badge">' + (i+1) + '</span>' +
+                '<div class="row-main">' +
+                  '<div class="row-title">' + esc(d.name || d.displayName || "नाम नहीं दिया") + '</div>' +
+                  '<div class="row-meta">' + esc(meta.join(" • ")) + '</div>' +
+                '</div>' +
+                '<span class="score-badge">' + fmtNum(pickScore(d)) + ' अंक</span>' +
+                '<button class="btn danger small" type="button" data-del-score="' + esc(d.__id) + '" data-name="' + esc(d.name || "नाम नहीं दिया") + '">हटाएँ</button>' +
+              '</div>';
+            });
+            box.innerHTML = html;
+            box.querySelectorAll("[data-del-score]").forEach(function(btn){
+              btn.addEventListener("click", function(){
+                askDelete("scores", btn.getAttribute("data-del-score"), "स्कोर हटाएँ?",
+                  "छात्र: " + btn.getAttribute("data-name"));
+              });
+            });
+          })
+          .catch(function(){
+            box.innerHTML = '<div class="empty">स्कोर लोड नहीं हो पाए — इंटरनेट जाँचकर "फिर से लोड करें" दबाएँ।</div>';
+          });
+      }
+
+      function loadUsers(){
+        var box = $("usersList");
+        box.innerHTML = '<div class="loading">Users लोड हो रहे हैं…</div>';
+        db.collection("users").get()
+          .then(function(snap){
+            var rows = [];
+            snap.forEach(function(doc){ var d = doc.data() || {}; d.__id = doc.id; rows.push(d); });
+            cachedUsers = rows;
+            if (!rows.length){
+              box.innerHTML = '<div class="empty">अभी कोई user नहीं मिला। छात्र खाता बनाते ही यहाँ दिखेंगे।</div>';
+              refreshStats();
+              return;
+            }
+            var html = "";
+            rows.forEach(function(d){
+              var tests = d.tests != null ? d.tests : (d.attempts != null ? d.attempts : (d.totalTests != null ? d.totalTests : null));
+              var lastLogin = d.lastLogin || d.lastSeen || d.updatedAt || null;
+              var meta = [];
+              meta.push(d.email ? String(d.email) : "email नहीं दिया");
+              meta.push("कुल टेस्ट: " + (tests == null ? "—" : fmtNum(tests)));
+              meta.push("आखिरी लॉगिन: " + fmtDate(lastLogin));
+              html += '<div class="row-item">' +
+                '<div class="row-main">' +
+                  '<div class="row-title">' + esc(d.name || d.displayName || "नाम नहीं दिया") + '</div>' +
+                  '<div class="row-meta">' + esc(meta.join(" • ")) + '</div>' +
+                '</div>' +
+              '</div>';
+            });
+            box.innerHTML = html;
+            refreshStats();
+          })
+          .catch(function(){
+            box.innerHTML = '<div class="empty">Users लोड नहीं हो पाए — इंटरनेट जाँचकर "फिर से लोड करें" दबाएँ।</div>';
+          });
+      }
+
+      function loadReports(){
+        var box = $("reportsList");
+        box.innerHTML = '<div class="loading">Reports लोड हो रही हैं…</div>';
+        db.collection("reports").get()
+          .then(function(snap){
+            var rows = [];
+            snap.forEach(function(doc){ var d = doc.data() || {}; d.__id = doc.id; rows.push(d); });
+            rows.sort(function(a,b){
+              var da = toDate(pickWhen(a)), dbv = toDate(pickWhen(b));
+              return (dbv ? dbv.getTime() : 0) - (da ? da.getTime() : 0);
+            });
+            if (!rows.length){
+              box.innerHTML = '<div class="empty">अभी कोई report नहीं है — किसी छात्र ने कोई प्रश्न गलत नहीं बताया है।</div>';
+              return;
+            }
+            var html = "";
+            rows.forEach(function(d){
+              var q = d.question || d.questionText || d.text || "प्रश्न नहीं दिया गया";
+              var subj = d.subject || d.subjectName || "";
+              var reason = d.reason || d.message || d.note || "कारण नहीं दिया गया";
+              var meta = [];
+              if (subj) meta.push("विषय: " + subj);
+              var when = pickWhen(d);
+              if (when) meta.push(fmtDate(when));
+              if (d.by || d.email || d.userEmail) meta.push("रिपोर्ट: " + (d.by || d.email || d.userEmail));
+              html += '<div class="row-item">' +
+                '<div class="row-main">' +
+                  '<div class="row-title">' + esc(q) + '</div>' +
+                  '<div class="row-meta">' + esc(meta.join(" • ")) + '</div>' +
+                  '<div class="row-meta">कारण: ' + esc(reason) + '</div>' +
+                '</div>' +
+                '<button class="btn danger small" type="button" data-del-report="' + esc(d.__id) + '">Report हटाएँ</button>' +
+              '</div>';
+            });
+            box.innerHTML = html;
+            box.querySelectorAll("[data-del-report]").forEach(function(btn){
+              btn.addEventListener("click", function(){
+                askDelete("reports", btn.getAttribute("data-del-report"), "Report हटाएँ?", "यह गलत-प्रश्न report हट जाएगी।");
+              });
+            });
+          })
+          .catch(function(){
+            box.innerHTML = '<div class="empty">Reports लोड नहीं हो पाईं — इंटरनेट जाँचकर "फिर से लोड करें" दबाएँ।</div>';
+          });
+      }
+
+      function refreshStats(){
+        $("stSubjects").textContent = fmtNum(SUBJECTS.length);
+        $("stQuestions").textContent = fmtNum(TOTAL_QUESTIONS);
+        if (cachedUsers) $("stUsers").textContent = fmtNum(cachedUsers.length);
+        if (cachedScores){
+          $("stAttempts").textContent = fmtNum(cachedScores.length);
+          var sum = 0, today = 0;
+          cachedScores.forEach(function(d){
+            sum += pickScore(d);
+            if (isToday(pickWhen(d))) today++;
+          });
+          $("stScore").textContent = fmtNum(sum);
+          $("stToday").textContent = fmtNum(today);
+          if (!cachedUsers){
+            var seen = {};
+            cachedScores.forEach(function(d){ if (d.uid) seen[d.uid] = 1; else if (d.email) seen[d.email] = 1; });
+            var n = Object.keys(seen).length;
+            if (n) $("stUsers").textContent = fmtNum(n);
+          }
+        }
+      }
+
+      function loadAll(){
+        hideMsg($("globalMsg"));
+        loadScores();
+        loadUsers();
+        loadReports();
+        setTimeout(refreshStats, 1200);
+      }
+
+      $("refreshScoresBtn").addEventListener("click", loadScores);
+      $("refreshUsersBtn").addEventListener("click", loadUsers);
+      $("refreshReportsBtn").addEventListener("click", loadReports);
+
+      /* ============ लॉगिन / लॉगआउट ============ */
+      function doLogout(){
+        if (auth) auth.signOut().catch(function(){});
+      }
+      $("logoutBtn").addEventListener("click", doLogout);
+      $("notAdminLogoutBtn").addEventListener("click", doLogout);
+
+      $("googleBtn").addEventListener("click", function(){
+        hideMsg($("loginMsg"));
+        if (!firebaseReady) {
+          showMsg($("loginMsg"), "लॉगिन सेवा से संपर्क नहीं हो पाया — इंटरनेट जाँचकर पेज फिर से खोलें।", "error");
+          return;
+        }
+        var provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch(function(err){
+          showMsg($("loginMsg"), friendlyAuthError(err && err.code), "error");
+        });
+      });
+
+      $("emailForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        hideMsg($("loginMsg"));
+        if (!firebaseReady) {
+          showMsg($("loginMsg"), "लॉगिन सेवा से संपर्क नहीं हो पाया — इंटरनेट जाँचकर पेज फिर से खोलें।", "error");
+          return;
+        }
+        var email = $("emailInput").value.trim();
+        var pass = $("passInput").value;
+        var btn = $("emailLoginBtn");
+        btn.disabled = true; btn.textContent = "लॉगिन हो रहा है…";
+        auth.signInWithEmailAndPassword(email, pass)
+          .catch(function(err){
+            showMsg($("loginMsg"), friendlyAuthError(err && err.code), "error");
+          })
+          .then(function(){ btn.disabled = false; btn.textContent = "Email से लॉगिन करें"; });
+      });
+
+      function showLoginOnly(){
+        $("loginCard").classList.remove("hidden");
+        $("notAdminCard").classList.add("hidden");
+        $("panel").classList.add("hidden");
+        $("logoutBtn").classList.add("hidden");
+        $("adminChip").classList.add("hidden");
+      }
+      function showNotAdmin(email){
+        $("loginCard").classList.add("hidden");
+        $("notAdminCard").classList.remove("hidden");
+        $("panel").classList.add("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("adminChip").classList.add("hidden");
+        $("notAdminEmail").textContent = email ? ("लॉगिन email: " + email) : "";
+      }
+      function showPanel(){
+        $("loginCard").classList.add("hidden");
+        $("notAdminCard").classList.add("hidden");
+        $("panel").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("adminChip").classList.remove("hidden");
+        loadAll();
+      }
+
+      if (!firebaseReady) {
+        showMsg($("loginMsg"), "लॉगिन सेवा से संपर्क नहीं हो पाया — इंटरनेट जाँचकर पेज फिर से खोलें। अगर फिर भी न खुले तो कुछ देर बाद कोशिश करें।", "error");
+      } else {
+        auth.onAuthStateChanged(function(user){
+          hideMsg($("loginMsg"));
+          if (!user) { showLoginOnly(); return; }
+          var email = (user.email || "").toLowerCase();
+          if (email === ADMIN_EMAIL) { showPanel(); }
+          else { showNotAdmin(user.email || ""); }
+        });
+      }
+    </script>
+  </body>
+</html>
